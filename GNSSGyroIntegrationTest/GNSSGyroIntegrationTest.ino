@@ -41,16 +41,16 @@ float wrap360(float angle) {
 }
 
 void calibrateGyroZ() {
-  Serial.println("Calibrating Gyro Z... Keep sensor completely still.");
+  Serial.println("Calibrating Yaw Gyro (remapped Z <- X)... Keep sensor completely still.");
   float sum = 0.0f;
   const int samples = 2000;
   for (int i = 0; i < samples; i++) {
     IMU.getAGT();
-    sum += IMU.gyrZ();
+    sum += IMU.gyrX(); // New Z is mapped from old X
     delay(2);
   }
   gyroZOffset = sum / samples;
-  Serial.print("Gyro Z Offset: ");
+  Serial.print("Yaw Gyro Offset: ");
   Serial.println(gyroZOffset, 4);
 }
 
@@ -58,7 +58,7 @@ void setup() {
   Serial.begin(115200);
   while (!Serial);
 
-  Serial.println("NEO-F10N + ICM-42688-P Fusion");
+  Serial.println("NEO-F10N + ICM-42688-P Fusion (X->Y, Y->Z, Z->X remapped)");
 
   Serial1.begin(38400, SERIAL_8N1, GNSS_RX_PIN, GNSS_TX_PIN);
   while (myGNSS.begin(Serial1) == false) {
@@ -111,12 +111,14 @@ void loop() {
   }
 
   IMU.getAGT();
-  float ax = IMU.accX();
-  float ay = IMU.accY();
-  float az = IMU.accZ();
-  float gx = IMU.gyrX();
-  float gy = IMU.gyrY();
-  float gz = IMU.gyrZ() - gyroZOffset;
+
+  // Remap: X -> Y, Y -> Z, Z -> X
+  float ax = IMU.accY();
+  float ay = IMU.accZ();
+  float az = IMU.accX();
+  float gx = IMU.gyrY();
+  float gy = IMU.gyrZ();
+  float gz = IMU.gyrX() - gyroZOffset;
 
   if (fabsf(gz) < GYRO_DEADBAND) {
     gz = 0.0f;
@@ -136,8 +138,8 @@ void loop() {
     float accelPitch = rawAccelPitch - pitchOffset;
     roll = ALPHA * (roll + gx * dt) + (1.0f - ALPHA) * accelRoll;
     pitch = ALPHA * (pitch + gy * dt) + (1.0f - ALPHA) * accelPitch;
-    
-    // Note: Standard IMU +Z is up (CCW positive), while Compass Heading is CW positive.
+
+    // Note: Remapped yaw axis (+Z of sensor) is CCW positive, while Compass Heading is CW positive.
     // Subtracting gz * dt aligns IMU yaw direction with compass heading.
     yaw = wrap360(yaw - gz * dt);
   }
