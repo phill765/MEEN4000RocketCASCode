@@ -102,4 +102,6 @@ void loop() {
   Serial.println(IMU.temp(), 2);
 
   delay(10);
+    
+  }
 }
