@@ -5,8 +5,8 @@
 ICM42688 IMU(Wire, 0x68);
 
 constexpr float RAD_TO_DEG_F = 57.2957795f;
-constexpr float ALPHA = 0.96f;           // Smoother gyro weight for roll/pitch
-constexpr float GYRO_DEADBAND = 0.15f;   // deg/s threshold to ignore resting noise
+constexpr float ALPHA = 0.96f;          // Smoother gyro weight for roll/pitch
+constexpr float GYRO_DEADBAND = 0.15f;  // deg/s threshold to ignore resting noise
 
 float roll = 0.0f;
 float pitch = 0.0f;
@@ -66,7 +66,7 @@ void loop() {
   float az = IMU.accZ();
   float gx = IMU.gyrX();
   float gy = IMU.gyrY();
-  float gz = IMU.gyrZ() - gyroZOffset; // Remove resting bias
+  float gz = IMU.gyrZ() - gyroZOffset;  // Remove resting bias
 
   // Apply deadband to stop slow creep when stationary
   if (fabsf(gz) < GYRO_DEADBAND) {
@@ -102,6 +102,4 @@ void loop() {
   Serial.println(IMU.temp(), 2);
 
   delay(10);
-    
-  }
 }
