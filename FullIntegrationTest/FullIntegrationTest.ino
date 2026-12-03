@@ -18,8 +18,8 @@ bool snapshotVal = false;
 
 
 // Defining Sensor Objects
-Adafruit_BMP3XX bmp;       // Barometer in I2C Mode
-ICM42688 IMU(Wire, 0x68);  // Gyroscope in I2C Mode
+Adafruit_BMP3XX bmp;       // Barometer in I2C Mode (Wire)
+ICM42688 IMU(Wire, 0x68);  // Gyroscope in I2C Mode (Wire1)
 
 // Gyroscope Constants and variables
 constexpr float RAD_TO_DEG_F = 57.2957795f;
