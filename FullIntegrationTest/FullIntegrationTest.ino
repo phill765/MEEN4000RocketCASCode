@@ -253,8 +253,7 @@ void loop() {
         Serial.print(" | Satellites: ");
         Serial.println(SIV);
       }
-
-      currentState = 1;  // Loop back to Barometer state
+        currentState = 1;  // Loop back to Barometer state
       break;
     default:
       currentState = 1;  // Failsafe reset
