@@ -19,7 +19,7 @@ bool snapshotVal = false;
 
 // Defining Sensor Objects
 Adafruit_BMP3XX bmp;       // Barometer in I2C Mode (Wire)
-ICM42688 IMU(Wire, 0x68);  // Gyroscope in I2C Mode (Wire1)
+ICM42688 IMU(Wire1, 0x68);  // Gyroscope in I2C Mode (Wire1)
 
 // Gyroscope Constants and variables
 constexpr float RAD_TO_DEG_F = 57.2957795f;
@@ -90,7 +90,7 @@ void setup() {
   bmp.setOutputDataRate(BMP3_ODR_50_HZ);
 
   // GYROSCOPE START UP
-  Wire.begin(D4, D5);
+  Wire1.begin(D4, D5);
   int status = IMU.begin();
   if (status < 0) {
     Serial.print("ICM-42688-P initialization failed. Error code: ");
