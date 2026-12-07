@@ -6,20 +6,33 @@
 #include <ICM42688.h>
 #include <math.h>
 
+// GNSS Library
+#include <SparkFun_u-blox_GNSS_v3.h>
+
 #define SEALEVELPRESSURE_HPA (1022.8)  // Sea level pressure in SLC, may be configured to take input from GUI?
 
 int currentState = 0;
-char bmpTemp;
-char bmpPress;
-char bmpAlt;
+float bmpTemp;
+float bmpPress;
+float bmpAlt;
 
 bool newVal = false;
 bool snapshotVal = false;
 
 
 // Defining Sensor Objects
-Adafruit_BMP3XX bmp;       // Barometer in I2C Mode (Wire)
-ICM42688 IMU(Wire1, 0x68);  // Gyroscope in I2C Mode (Wire1)
+Adafruit_BMP3XX bmp;           // Barometer in I2C Mode (Wire)
+ICM42688 IMU(Wire1, 0x68);     // Gyroscope in I2C Mode (Wire1)
+SFE_UBLOX_GNSS_SERIAL myGNSS;  // GNSS
+
+// GPS / GNSS Constants and Variables
+const int GNSS_RX_PIN = D0;  // Connect to NEO-F10 TX
+const int GNSS_TX_PIN = D1;  // Connect to NEO-F10 RX
+
+long latitude;
+long longitude;
+long altitude;
+byte SIV;
 
 // Gyroscope Constants and variables
 constexpr float RAD_TO_DEG_F = 57.2957795f;
@@ -73,7 +86,8 @@ void calibrateGyroZ() {
 
 void setup() {
   Serial.begin(115200);
-  while (!Serial);
+  while (!Serial)
+    ;
   delay(1000);
   Serial.println("Full Integration Test");
   // BAROMETER START UP
@@ -100,6 +114,20 @@ void setup() {
 
   Serial.println("ICM-42688-P initialized!");
   calibrateGyroZ();
+
+  // GPS START UP
+  Serial1.begin(38400, SERIAL_8N1, GNSS_RX_PIN, GNSS_TX_PIN);
+
+  // Connect the library to Serial1
+  while (myGNSS.begin(Serial1) == false) {
+    Serial.println("u-blox GNSS not detected at 38400 baud. Retrying...");
+    delay(1000);
+  }
+
+  Serial.println("GNSS connected!");
+
+  // Optional: Save CPU overhead by outputting only UBX binary messages instead of NMEA
+  myGNSS.setUART1Output(COM_TYPE_UBX);
 
   lastMicros = micros();
 }
@@ -159,10 +187,19 @@ void loop() {
       }
       imuTemp = IMU.temp();
 
-      currentState = 3;  // Move to Print state
+      currentState = 3;  // Move to Next state
       break;
+    case 3:
+      if (myGNSS.getPVT()) {
+        latitude = myGNSS.getLatitude();
+        longitude = myGNSS.getLongitude();
+        altitude = myGNSS.getAltitude();
 
-    case 3:  // Print all recorded data on a 1-second timer
+        SIV = myGNSS.getSIV();
+      }
+      currentState = 4;  // Move to Next state
+      break;
+    case 4:  // Print all recorded data on a 1-second timer
       if (millis() - lastPrintMillis >= 1000) {
         lastPrintMillis = millis();
 
@@ -205,12 +242,20 @@ void loop() {
         Serial.print("IMU Temp: ");
         Serial.print(imuTemp);
         Serial.println(" C");
-        Serial.println();
+
+        // GPS Location, Altitude, and SIV
+        Serial.print("Lat: ");
+        Serial.print(latitude / 10000000.0, 7);
+        Serial.print(" | Lon: ");
+        Serial.print(longitude / 10000000.0, 7);
+        Serial.print(" | Altitude: ");
+        Serial.print(altitude / 1000.0);
+        Serial.print(" | Satellites: ");
+        Serial.println(SIV);
       }
 
       currentState = 1;  // Loop back to Barometer state
       break;
-
     default:
       currentState = 1;  // Failsafe reset
       break;
