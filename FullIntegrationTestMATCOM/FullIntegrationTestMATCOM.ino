@@ -67,7 +67,6 @@ float accelPitch;
 // Timing Variables
 uint32_t lastPrintMillis = 0;
 
-
 // Custon Function Declarations
 
 void calibrateGyroZ() {
@@ -200,9 +199,13 @@ void loop() {
       currentState = 4;  // Move to Next state
       break;
     case 4:  // Print all  data to MATLAB on a 1-second timer
-      if (millis() - lastPrintMillis >= 1000) {
+      if (millis() - lastPrintMillis >= 10) {
         lastPrintMillis = millis();
-        // Data order, bmp temp, bmp press, bmp alt, ax, ay, az, gx, gy, gz, roll, pitch, yaw, imu temp, lat, long, alt GPS, SIV
+        // Data order, time, bmp temp, bmp press, bmp alt, ax, ay, az, gx, gy, gz, roll, pitch, yaw, imu temp, lat, long, alt GPS, SIV
+        // Time since power up
+        Serial.print(nowMicros);
+        Serial.print(",");
+
         // Barometer Data
         Serial.print(bmpTemp);
         Serial.print(",");
