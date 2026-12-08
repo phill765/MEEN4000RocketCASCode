@@ -192,7 +192,7 @@ void loop() {
       if (myGNSS.getPVT()) {
         latitude = myGNSS.getLatitude();
         longitude = myGNSS.getLongitude();
-        altitude = myGNSS.getAltitude();
+        altitude = myGNSS.getAltitudeMSL();
 
         SIV = myGNSS.getSIV();
       }
